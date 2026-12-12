@@ -14,7 +14,8 @@ import {
   getHodResultsOverview,
   getHodResultFilterOptions,
   getHodResults,
-  getHodResultDetails
+  getHodResultDetails,
+  submitHodResultReview
 } from "../lib/api";
 
 const statusStyles: Record<ResultStatus, string> = {
@@ -137,6 +138,7 @@ const Results = () => {
   const [showReturnForm, setShowReturnForm] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [resultDetails, setResultDetails] = useState<ResultDetails | null>(null);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 const [overview, setOverview] = useState({
   all_submissions: 0,
   requires_review: 0,
@@ -286,25 +288,103 @@ const openResultDetails = async (result: ResultSubmission) => {
   }
 };
 
-const approveResult = () => {
-  if (!selectedResult) return;
+const approveResult = async () => {
+  if (!selectedResult || reviewSubmitting) return;
 
-  console.log(
-    "RESULT TO APPROVE:",
-    selectedResult.submission_id,
-    selectedResult.course_offering_id
-  );
+  setReviewSubmitting(true);
+
+  try {
+    const response = await submitHodResultReview(
+      selectedResult.course_offering_id,
+      {
+        academic_year: "2026/2027",
+        decision: "APPROVED",
+      },
+      "2026/2027"
+    );
+
+    if (!response?.success) {
+      throw new Error(response?.message || "Unable to approve results.");
+    }
+
+    setResults((previousResults) =>
+      previousResults.map((result) =>
+        result.submission_id === selectedResult.submission_id
+          ? { ...result, status: "APPROVED", review_comment: null }
+          : result
+      )
+    );
+
+    setOverview((previous) => ({
+      ...previous,
+      requires_review: Math.max(0, previous.requires_review - 1),
+      successfully_reviewed: previous.successfully_reviewed + 1,
+    }));
+
+    closeReview();
+    alert(response.message || "Results approved successfully.");
+  } catch (error) {
+    console.error("HOD RESULT APPROVAL ERROR:", error);
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to approve results. Please try again."
+    );
+  } finally {
+    setReviewSubmitting(false);
+  }
 };
 
-const returnResult = () => {
-  if (!selectedResult || !feedback.trim()) return;
+const returnResult = async () => {
+  if (!selectedResult || !feedback.trim() || reviewSubmitting) return;
 
-  console.log(
-    "RESULT TO RETURN:",
-    selectedResult.submission_id,
-    selectedResult.course_offering_id,
-    feedback.trim()
-  );
+  setReviewSubmitting(true);
+
+  try {
+    const response = await submitHodResultReview(
+      selectedResult.course_offering_id,
+      {
+        academic_year: "2026/2027",
+        decision: "RETURNED",
+        review_comment: feedback.trim(),
+      },
+      "2026/2027"
+    );
+
+    if (!response?.success) {
+      throw new Error(response?.message || "Unable to return results.");
+    }
+
+    setResults((previousResults) =>
+      previousResults.map((result) =>
+        result.submission_id === selectedResult.submission_id
+          ? {
+              ...result,
+              status: "RETURNED",
+              review_comment: feedback.trim(),
+            }
+          : result
+      )
+    );
+
+    setOverview((previous) => ({
+      ...previous,
+      requires_review: Math.max(0, previous.requires_review - 1),
+      returned_results: previous.returned_results + 1,
+    }));
+
+    closeReview();
+    alert(response.message || "Results returned to the lecturer.");
+  } catch (error) {
+    console.error("HOD RESULT RETURN ERROR:", error);
+    alert(
+      error instanceof Error
+        ? error.message
+        : "Unable to return results. Please try again."
+    );
+  } finally {
+    setReviewSubmitting(false);
+  }
 };
 
   const closeReview = () => {
@@ -796,10 +876,10 @@ const returnResult = () => {
                       <button
                         type="button"
                         onClick={returnResult}
-                        disabled={!feedback.trim()}
+                        disabled={!feedback.trim() || reviewSubmitting}
                         className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        Return to Lecturer
+                        {reviewSubmitting ? "Returning..." : "Return to Lecturer"}
                       </button>
                     </div>
                   </div>
@@ -820,10 +900,11 @@ const returnResult = () => {
                       <button
                         type="button"
                         onClick={approveResult}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#14263F]"
+                        disabled={reviewSubmitting}
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#1E3A8A] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-[#14263F] disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <CheckCircle2 size={16} />
-                        Approve Results
+                        {reviewSubmitting ? "Approving..." : "Approve Results"}
                       </button>
                     </div>
                   )}

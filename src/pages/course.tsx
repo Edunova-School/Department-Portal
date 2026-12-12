@@ -245,7 +245,7 @@ const openCourseDetails = async (course: Course) => {
 
     console.log("COURSE DETAILS RESPONSE:", response);
 
-    setCourseDetails(response.data);
+    setCourseDetails(response.data.course);
   } catch (error) {
     console.error("FAILED TO FETCH COURSE DETAILS:", error);
 
