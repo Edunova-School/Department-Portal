@@ -12,7 +12,7 @@ import {
   MessageSquare,
   AlertCircle,
 } from "lucide-react";
-import { getHodAttendanceFilterOptions, getHodRequestsOverview, getHodRequests  } from "../lib/api";
+import { getHodAttendanceFilterOptions, getHodRequests  } from "../lib/api";
 type RequesterType = "Student" | "Staff";
 type RequestStatus =
   | "Pending"
