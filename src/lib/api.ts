@@ -1,6 +1,6 @@
 const BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  "https://edunova-backend-stn1.onrender.com/api/v1";
+  "https://new-edunova-backend.onrender.com/api/v1";
 
 const TOKEN_KEY = "edunova_department_token";
 const REFRESH_TOKEN_KEY = "edunova_department_refresh_token";
@@ -14,7 +14,7 @@ export const getRefreshToken = () => {
 export const setSession = (
   accessToken: string,
   role?: string,
-  refreshToken?: string
+  refreshToken?: string,
 ) => {
   sessionStorage.setItem(TOKEN_KEY, accessToken);
 
@@ -58,9 +58,7 @@ const refreshAccessToken = async (): Promise<string> => {
   const data = await response.json();
 
   if (!response.ok || !data?.success || !data?.data?.access_token) {
-    throw new Error(
-      data?.message || "Unable to refresh your session."
-    );
+    throw new Error(data?.message || "Unable to refresh your session.");
   }
 
   const newAccessToken = data.data.access_token;
@@ -72,7 +70,7 @@ const refreshAccessToken = async (): Promise<string> => {
 
 export const apiFetch = async (
   path: string,
-  options: ApiOptions = {}
+  options: ApiOptions = {},
 ): Promise<any> => {
   const { auth = true, headers, ...rest } = options;
 
@@ -140,9 +138,9 @@ export const apiFetch = async (
 
     throw new Error(
       data?.message ||
-      data?.error ||
-      data?.msg ||
-      `Request failed (${response.status})`
+        data?.error ||
+        data?.msg ||
+        `Request failed (${response.status})`,
     );
   }
 
@@ -163,11 +161,11 @@ export const hodLogin = (payload: HODLoginPayload) =>
 
 export const getHodResultsOverview = (academicYear: string) =>
   apiFetch(
-    `/hod/results/overview?academic_year=${encodeURIComponent(academicYear)}`
+    `/hod/results/overview?academic_year=${encodeURIComponent(academicYear)}`,
   );
 export const getHodResultFilterOptions = (academicYear: string) =>
   apiFetch(
-    `/hod/results/filter-options?academic_year=${encodeURIComponent(academicYear)}`
+    `/hod/results/filter-options?academic_year=${encodeURIComponent(academicYear)}`,
   );
 
 export interface HODResultsParams {
@@ -189,9 +187,7 @@ export const getHodResults = (params: HODResultsParams = {}) => {
 
   const queryString = query.toString();
 
-  return apiFetch(
-    `/hod/results${queryString ? `?${queryString}` : ""}`
-  );
+  return apiFetch(`/hod/results${queryString ? `?${queryString}` : ""}`);
 };
 
 // Retrieve an individual result submission
@@ -201,13 +197,13 @@ export const getHodResultDetails = (submissionId: string | number) =>
 // Start reviewing a course result
 export const startHodResultReview = (
   courseOfferingId: string,
-  academicYear: string
+  academicYear: string,
 ) =>
   apiFetch(
     `/hod/results/courses/${courseOfferingId}/start-review?academic_year=${encodeURIComponent(academicYear)}`,
     {
       method: "POST",
-    }
+    },
   );
 
 // Submit a result review
@@ -216,19 +212,18 @@ export const submitHodResultReview = (
   payload: {
     [key: string]: any;
   },
-  academicYear: string
+  academicYear: string,
 ) =>
   apiFetch(
     `/hod/results/courses/${courseOfferingId}/review?academic_year=${encodeURIComponent(academicYear)}`,
     {
       method: "POST",
       body: JSON.stringify(payload),
-    }
+    },
   );
-  
+
 // HOD Dashboard
-export const getHodDashboard = () =>
-  apiFetch("/hod/dashboard");
+export const getHodDashboard = () => apiFetch("/hod/dashboard");
 
 export interface HODStudentsParams {
   programme_id?: string;
@@ -236,9 +231,7 @@ export interface HODStudentsParams {
   status?: string;
 }
 
-export const getHodStudents = (
-  params: HODStudentsParams = {}
-) => {
+export const getHodStudents = (params: HODStudentsParams = {}) => {
   const query = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
@@ -249,12 +242,9 @@ export const getHodStudents = (
 
   const queryString = query.toString();
 
-  return apiFetch(
-    `/hod/students${queryString ? `?${queryString}` : ""}`,
-    {
-      method: "GET",
-    }
-  );
+  return apiFetch(`/hod/students${queryString ? `?${queryString}` : ""}`, {
+    method: "GET",
+  });
 };
 export const getHodStudentsOverview = () =>
   apiFetch("/hod/students/overview", {
@@ -266,7 +256,7 @@ export interface HODAttendanceOverviewParams {
 }
 
 export const getHodAttendanceOverview = (
-  params: HODAttendanceOverviewParams = {}
+  params: HODAttendanceOverviewParams = {},
 ) => {
   const query = new URLSearchParams();
 
@@ -279,7 +269,7 @@ export const getHodAttendanceOverview = (
   const queryString = query.toString();
 
   return apiFetch(
-    `/hod/attendance/overview${queryString ? `?${queryString}` : ""}`
+    `/hod/attendance/overview${queryString ? `?${queryString}` : ""}`,
   );
 };
 
@@ -294,7 +284,7 @@ export interface HODCourseAttendanceParams {
 }
 
 export const getHodCourseAttendance = (
-  params: HODCourseAttendanceParams = {}
+  params: HODCourseAttendanceParams = {},
 ) => {
   const query = new URLSearchParams();
 
@@ -307,13 +297,13 @@ export const getHodCourseAttendance = (
   const queryString = query.toString();
 
   return apiFetch(
-    `/hod/attendance/courses${queryString ? `?${queryString}` : ""}`
+    `/hod/attendance/courses${queryString ? `?${queryString}` : ""}`,
   );
 };
 
 export const getHodCourseAttendanceDetails = (
   courseOfferingId: string,
-  params: HODAttendanceOverviewParams = {}
+  params: HODAttendanceOverviewParams = {},
 ) => {
   const query = new URLSearchParams();
 
@@ -326,8 +316,9 @@ export const getHodCourseAttendanceDetails = (
   const queryString = query.toString();
 
   return apiFetch(
-    `/hod/attendance/courses/${courseOfferingId}${queryString ? `?${queryString}` : ""
-    }`
+    `/hod/attendance/courses/${courseOfferingId}${
+      queryString ? `?${queryString}` : ""
+    }`,
   );
 };
 
@@ -336,24 +327,20 @@ export const getHodAttendanceFilterOptions = async () => {
     method: "GET",
   });
 };
-export const getHodRequestsOverview = async (
-  academicSessionId: string
-) => {
+export const getHodRequestsOverview = async (academicSessionId: string) => {
   return apiFetch(
     `/hod/requests/overview?academic_session_id=${encodeURIComponent(academicSessionId)}`,
     {
       method: "GET",
-    }
+    },
   );
 };
-export const getHodRequests = async (
-  academicSessionId: string
-) => {
+export const getHodRequests = async (academicSessionId: string) => {
   return apiFetch(
     `/hod/requests?academic_session_id=${encodeURIComponent(academicSessionId)}`,
     {
       method: "GET",
-    }
+    },
   );
 };
 
@@ -378,12 +365,9 @@ export const getHodStaff = (params: HODStaffParams = {}) => {
 
   const queryString = query.toString();
 
-  return apiFetch(
-    `/hod/staff${queryString ? `?${queryString}` : ""}`,
-    {
-      method: "GET",
-    }
-  );
+  return apiFetch(`/hod/staff${queryString ? `?${queryString}` : ""}`, {
+    method: "GET",
+  });
 };
 // HOD Course Management
 
@@ -394,16 +378,12 @@ export interface HODCoursesParams {
   semester_id?: string;
 }
 
-export const getHodCoursesOverview = (
-  academicSessionId: string
-) =>
+export const getHodCoursesOverview = (academicSessionId: string) =>
   apiFetch(
-    `/hod/courses/overview?academic_session_id=${encodeURIComponent(academicSessionId)}`
+    `/hod/courses/overview?academic_session_id=${encodeURIComponent(academicSessionId)}`,
   );
 
-export const getHodCourses = (
-  params: HODCoursesParams
-) => {
+export const getHodCourses = (params: HODCoursesParams) => {
   const query = new URLSearchParams();
 
   Object.entries(params).forEach(([key, value]) => {
@@ -417,21 +397,20 @@ export const getHodCourses = (
 
 export const getHodCourseDetails = (
   offeringId: string,
-  academicSessionId: string
+  academicSessionId: string,
 ) =>
   apiFetch(
-    `/hod/courses/${offeringId}?academic_session_id=${encodeURIComponent(academicSessionId)}`
+    `/hod/courses/${offeringId}?academic_session_id=${encodeURIComponent(academicSessionId)}`,
   );
 
-export const getHodLecturers = () =>
-  apiFetch("/hod/courses/lecturers");
+export const getHodLecturers = () => apiFetch("/hod/courses/lecturers");
 
 export const assignHodCourseLecturer = (
   offeringId: string,
   payload: {
     academic_session_id: string;
     lecturer_user_id: string;
-  }
+  },
 ) =>
   apiFetch(`/hod/courses/${offeringId}/lecturer`, {
     method: "PATCH",
@@ -440,7 +419,7 @@ export const assignHodCourseLecturer = (
 
 export const removeHodCourseLecturer = (
   offeringId: string,
-  academicSessionId: string
+  academicSessionId: string,
 ) =>
   apiFetch(`/hod/courses/${offeringId}/lecturer`, {
     method: "DELETE",
